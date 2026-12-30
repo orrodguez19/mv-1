@@ -29,7 +29,14 @@ jobs:
         run: |
           echo "=== Cadena de conexion SSH ==="
           echo "${SSH_COMMAND}"
-          pip3 install --quiet telethon
+
+          # Crear venv para evitar el error externally-managed-environment
+          python3 -m venv "$RUNNER_TEMP/tgvenv"
+          source "$RUNNER_TEMP/tgvenv/bin/activate"
+
+          pip install --quiet --upgrade pip
+          pip install --quiet telethon
+
           python3 - <<'PYEOF'
           import asyncio, os, re, datetime
           from telethon import TelegramClient
