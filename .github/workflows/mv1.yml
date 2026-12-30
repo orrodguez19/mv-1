@@ -1,21 +1,12 @@
-name: MV-1 con Hermes + Ollama local (qwen2.5:1.5b)
+name: Upterm Público con Pasos Separados
 
 on:
   workflow_dispatch:
-    inputs:
-      tarea:
-        description: 'Tarea inicial para Hermes (opcional)'
-        required: false
-        default: ''
 
 jobs:
   debug:
-    runs-on: ubuntu-latest
+    runs-on: macos-latest
     timeout-minutes: 360
-
-    env:
-      HERMES_HOME: ${{ github.workspace }}/hermes-home/.hermes
-      OLLAMA_CONTEXT_LENGTH: 64000
 
     steps:
       - name: Checkout
@@ -25,7 +16,7 @@ jobs:
         id: upterm
         uses: owenthereal/action-upterm@v2
         with:
-          limit-access-to-actor: true
+          limit-access-to-actor: false
           detached: true
           wait-timeout-minutes: 0
           allow-exec: true
@@ -36,56 +27,8 @@ jobs:
           echo "${{ steps.upterm.outputs.ssh-command }}"
           echo "==============================="
 
-      - name: Python 3.12
-        uses: actions/setup-python@v5
-        with:
-          python-version: '3.12'
-
-      - name: Instalar Ollama
-        run: |
-          curl -fsSL https://ollama.com/install.sh | sh
-          nohup env OLLAMA_CONTEXT_LENGTH=64000 ollama serve > /tmp/ollama.log 2>&1 &
-          for i in $(seq 1 30); do
-            curl -sf http://localhost:11434/api/tags >/dev/null && break
-            sleep 2
-          done
-          echo "✅ Ollama listo"
-
-      - name: Descargar modelo qwen2.5:1.5b
-        run: |
-          ollama pull qwen2.5:1.5b
-          ollama list
-
-      - name: Instalar Hermes Agent
-        run: |
-          python -m pip install --upgrade pip
-          pip install "hermes-agent"
-          hermes --version
-
-      - name: Configurar Hermes para Ollama local
-        run: |
-          mkdir -p "$HERMES_HOME"
-          cat > "$HERMES_HOME/config.yaml" <<'EOF'
-          model:
-            default: qwen2.5:1.5b
-            provider: custom
-            base_url: http://localhost:11434/v1
-            context_length: 64000
-          EOF
-          echo "✅ config.yaml escrito"
-
-      - name: Verificar contexto de Ollama
-        run: |
-          ollama ps || true
-
-      - name: (Opcional) Lanzar tarea inicial
-        if: ${{ inputs.tarea != '' }}
-        run: |
-          hermes chat -q "${{ inputs.tarea }}" || true
-
       - name: Mantener run vivo
         run: |
           echo "Run activo. Conéctate por SSH usando la cadena mostrada arriba."
-          echo "Dentro del runner: hermes chat"
-          echo "El job se mantendrá hasta el límite de 6 h o hasta que lo canceles."
+          echo "El job se mantendrá hasta el límite de 6 horas o hasta que lo canceles."
           sleep 21600
