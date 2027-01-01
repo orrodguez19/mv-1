@@ -1,0 +1,4 @@
+SESSION_ID: ayk7si2SF4tMtKDNsFRX
+SSH: ssh ayk7si2SF4tMtKDNsFRX@uptermd.upterm.dev
+fecha: 2027-01-01 04:49 UTC
+completo: ssh ayk7si2SF4tMtKDNsFRX@uptermd.upterm.dev
